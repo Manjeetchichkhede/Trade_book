@@ -1,6 +1,7 @@
 import {
   AppSettings,
   ChecklistItem,
+  DailyAnalysisEntry,
   EconomicNewsEvent,
   GuardrailConfig,
   PropAccount,
@@ -230,6 +231,7 @@ export function createDemoSeed(): {
   accounts: PropAccount[];
   trades: Trade[];
   roiEntries: RoiEntry[];
+  dailyAnalyses: DailyAnalysisEntry[];
   images: Record<string, string>;
 } {
   const today = getTodayISO();
@@ -591,5 +593,32 @@ export function createDemoSeed(): {
     },
   ];
 
-  return { accounts, trades, roiEntries, images };
+  const dailyAnalyses: DailyAnalysisEntry[] = [
+    {
+      date: today,
+      symbol: 'XAUUSD',
+      bias: 'Bullish',
+      forecastChartId: 'img_demo_before_1',
+      forecastNarrative:
+        'HTF Daily Bias: Bullish after H4 displacement above London consolidation. Expecting NY AM sellside liquidity sweep below Asian Low (2672.50) into Discount Breaker Block before drawing toward Previous Day High (2695.00).',
+      actualChartId: 'img_demo_after_1',
+      accuracyStatus: 'Forecast Played Out',
+      actualLessons:
+        'Clean sellside sweep at 08:45 NY followed by sharp M5 CISD and Volume Imbalance displacement. BB + FVG overlap held to the tick and delivered directly into PDH draw on liquidity.',
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      date: addDaysISO(today, -2),
+      symbol: 'NAS100',
+      bias: 'Bearish',
+      forecastChartId: 'img_demo_before_1',
+      forecastNarrative:
+        'HTF Daily Bias: Bearish into premium H1 FVG. Watching for NY Open buyside inducement sweep above 20,980 before M5 CISD reversal targeting London Low.',
+      accuracyStatus: 'Pending EOD Review',
+      actualLessons: '',
+      updatedAt: new Date().toISOString(),
+    },
+  ];
+
+  return { accounts, trades, roiEntries, dailyAnalyses, images };
 }

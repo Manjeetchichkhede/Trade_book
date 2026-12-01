@@ -5,6 +5,7 @@ import {
   AutoBackupState,
   BackupPayload,
   ChecklistItem,
+  DailyAnalysisEntry,
   EconomicNewsEvent,
   GuardrailConfig,
   PropAccount,
@@ -49,6 +50,7 @@ import { Navbar } from './components/Navbar';
 import { OverviewTab } from './components/OverviewTab';
 import { AccountsTab } from './components/AccountsTab';
 import { JournalTab } from './components/JournalTab';
+import { DailyAnalysisTab } from './components/DailyAnalysisTab';
 import { LotSizeTab } from './components/LotSizeTab';
 import { SessionsTab } from './components/SessionsTab';
 import { RoiTab } from './components/RoiTab';
@@ -71,6 +73,7 @@ export default function App() {
   const [accounts, setAccounts] = useState<PropAccount[]>([]);
   const [trades, setTrades] = useState<Trade[]>([]);
   const [roiEntries, setRoiEntries] = useState<RoiEntry[]>([]);
+  const [dailyAnalyses, setDailyAnalyses] = useState<DailyAnalysisEntry[]>([]);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [checklist, setChecklist] = useState<ChecklistItem[]>(() => createDefaultChecklist());
   const [newsEvents, setNewsEvents] = useState<EconomicNewsEvent[]>(() => createDefaultNewsEvents());
@@ -112,6 +115,7 @@ export default function App() {
         savedAccounts,
         savedTrades,
         savedRoi,
+        savedDailyAnalyses,
         savedSettings,
         savedChecklist,
         savedNews,
@@ -125,6 +129,7 @@ export default function App() {
         kvGet<PropAccount[]>('accounts'),
         kvGet<Trade[]>('trades'),
         kvGet<RoiEntry[]>('roiEntries'),
+        kvGet<DailyAnalysisEntry[]>('dailyAnalyses'),
         kvGet<AppSettings>('settings'),
         kvGet<ChecklistItem[]>('checklist'),
         kvGet<EconomicNewsEvent[]>('newsEvents'),
@@ -162,6 +167,7 @@ export default function App() {
         setAccounts(demo.accounts);
         setTrades(demo.trades);
         setRoiEntries(demo.roiEntries);
+        setDailyAnalyses(demo.dailyAnalyses);
         setSettings(DEFAULT_SETTINGS);
         setChecklist(defaultChecklist);
         setNewsEvents(defaultNews);
@@ -172,6 +178,7 @@ export default function App() {
           kvSet('accounts', demo.accounts),
           kvSet('trades', demo.trades),
           kvSet('roiEntries', demo.roiEntries),
+          kvSet('dailyAnalyses', demo.dailyAnalyses),
           kvSet('settings', DEFAULT_SETTINGS),
           kvSet('checklist', defaultChecklist),
           kvSet('newsEvents', defaultNews),
@@ -182,6 +189,7 @@ export default function App() {
         setAccounts(savedAccounts);
         setTrades(savedTrades ?? []);
         setRoiEntries(savedRoi ?? []);
+        setDailyAnalyses(Array.isArray(savedDailyAnalyses) ? savedDailyAnalyses : []);
         const mergedSettings: AppSettings = {
           ...DEFAULT_SETTINGS,
           ...(savedSettings ?? {}),
@@ -311,6 +319,11 @@ export default function App() {
 
   useEffect(() => {
     if (!hydrated) return;
+    kvSet('dailyAnalyses', dailyAnalyses);
+  }, [dailyAnalyses, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     kvSet('settings', settings);
   }, [settings, hydrated]);
 
@@ -385,6 +398,29 @@ export default function App() {
     setRoiEntries((prev) => prev.filter((e) => e.id !== id));
   }, []);
 
+  const handleSaveDailyAnalysis = useCallback((entry: DailyAnalysisEntry) => {
+    setDailyAnalyses((prev) => {
+      const exists = prev.some((e) => e.date === entry.date);
+      if (exists) {
+        return prev.map((e) => (e.date === entry.date ? entry : e));
+      }
+      return [entry, ...prev];
+    });
+  }, []);
+
+  const handleDeleteDailyAnalysis = useCallback((date: string) => {
+    setDailyAnalyses((prev) => {
+      const target = prev.find((e) => e.date === date);
+      if (target?.forecastChartId && !target.forecastChartId.startsWith('img_demo_')) {
+        void deleteImage(target.forecastChartId);
+      }
+      if (target?.actualChartId && !target.actualChartId.startsWith('img_demo_')) {
+        void deleteImage(target.actualChartId);
+      }
+      return prev.filter((e) => e.date !== date);
+    });
+  }, []);
+
   const handleQuickLogForAccount = useCallback((accountId: string) => {
     setPreselectedJournalAcc(accountId);
     setActiveTab('journal');
@@ -398,7 +434,7 @@ export default function App() {
   const handleBuildBackupPayload = useCallback(async (): Promise<BackupPayload> => {
     const images = await getAllImages();
     return {
-      version: '2.7.0',
+      version: '2.8.0',
       exportedAt: new Date().toISOString(),
       accounts,
       trades,
@@ -408,8 +444,9 @@ export default function App() {
       checklist,
       newsEvents,
       guardrailConfig,
+      dailyAnalyses,
     };
-  }, [accounts, trades, roiEntries, settings, checklist, newsEvents, guardrailConfig]);
+  }, [accounts, trades, roiEntries, settings, checklist, newsEvents, guardrailConfig, dailyAnalyses]);
 
   const handleApplyBackupPayload = useCallback(
     async (parsed: Partial<BackupPayload>): Promise<{ ok: boolean; message: string }> => {
@@ -454,6 +491,9 @@ export default function App() {
       }
       if (parsed.guardrailConfig) {
         setGuardrailConfig({ ...createDefaultGuardrailConfig(), ...parsed.guardrailConfig });
+      }
+      if (Array.isArray(parsed.dailyAnalyses)) {
+        setDailyAnalyses(parsed.dailyAnalyses);
       }
       return {
         ok: true,
@@ -550,6 +590,7 @@ export default function App() {
     accounts,
     trades,
     roiEntries,
+    dailyAnalyses,
     settings,
     checklist,
     newsEvents,
@@ -708,6 +749,7 @@ export default function App() {
     setAccounts(demo.accounts);
     setTrades(demo.trades);
     setRoiEntries(demo.roiEntries);
+    setDailyAnalyses(demo.dailyAnalyses);
     setChecklist(freshChecklist);
     setNewsEvents(freshNews);
     setGuardrailConfig(freshGuardrail);
@@ -716,6 +758,7 @@ export default function App() {
       kvSet('accounts', demo.accounts),
       kvSet('trades', demo.trades),
       kvSet('roiEntries', demo.roiEntries),
+      kvSet('dailyAnalyses', demo.dailyAnalyses),
       kvSet('checklist', freshChecklist),
       kvSet('newsEvents', freshNews),
       kvSet('guardrailConfig', freshGuardrail),
@@ -826,6 +869,14 @@ export default function App() {
                   onDeleteTrade={handleDeleteTrade}
                   onUpdateChecklist={setChecklist}
                   onNavigateTab={setActiveTab}
+                />
+              )}
+
+              {activeTab === 'analysis' && (
+                <DailyAnalysisTab
+                  entries={dailyAnalyses}
+                  onSaveEntry={handleSaveDailyAnalysis}
+                  onDeleteEntry={handleDeleteDailyAnalysis}
                 />
               )}
 

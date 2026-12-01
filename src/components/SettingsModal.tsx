@@ -78,7 +78,17 @@ const CURSOR_EFFECTS: { id: CursorEffectId; label: string; desc: string }[] = [
 
 const CHANGELOG_HISTORY: { version: string; date: string; highlights: string[] }[] = [
   {
-    version: 'v2.7.0 Glass Edition',
+    version: 'v2.8.0 Glass Edition',
+    date: 'Nov 2026',
+    highlights: [
+      'New Daily Analysis tab for side-by-side Starting Forecast vs. Ending Actual visual journaling',
+      'Monthly day-wise horizontal chart timeline with instant thumbnail previews & glowing Forecast/Actual indicators',
+      'Dual-chart uploader supporting auto-compressed local screenshots and TradingView snapshot URLs',
+      'Fullscreen Lightbox Zoom modal with drag-to-pan and instant Forecast/Actual toggle',
+    ],
+  },
+  {
+    version: 'v2.7.0',
     date: 'Nov 2026',
     highlights: [
       'Inline Clock Design switcher right inside Overview clocks with new Swiss Railway & Chronograph analog dials',
@@ -878,7 +888,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <p className="text-sm text-[var(--text-secondary)]">
                   <span className="text-[var(--text-muted)]">Software Version: </span>
                   <span className="font-mono-num font-medium text-[var(--accent-text)]">
-                    v2.7.0 Glass Edition
+                    v2.8.0 Glass Edition
                   </span>
                 </p>
               </div>
@@ -892,7 +902,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 Changelog &amp; Version History
               </p>
               <span className="font-mono-num text-[11px] text-[var(--text-muted)]">
-                Latest: v2.7.0
+                Latest: v2.8.0
               </span>
             </div>
 

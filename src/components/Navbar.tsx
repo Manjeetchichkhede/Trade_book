@@ -6,6 +6,7 @@ import {
   Clock,
   Download,
   LayoutDashboard,
+  LineChart,
   Settings,
   TrendingUp,
   X,
@@ -20,15 +21,20 @@ interface NavbarProps {
   onOpenSettings: () => void;
 }
 
-const NAV_ITEMS: { id: TabId; label: string; icon: React.ComponentType<{ className?: string }> }[] =
-  [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'accounts', label: 'Accounts', icon: Briefcase },
-    { id: 'journal', label: 'Journal', icon: BookOpen },
-    { id: 'lotsize', label: 'Lot Size', icon: Calculator },
-    { id: 'sessions', label: 'Sessions', icon: Clock },
-    { id: 'roi', label: 'ROI', icon: TrendingUp },
-  ];
+const NAV_ITEMS: {
+  id: TabId;
+  label: string;
+  mobileLabel?: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  { id: 'accounts', label: 'Accounts', icon: Briefcase },
+  { id: 'journal', label: 'Journal', icon: BookOpen },
+  { id: 'analysis', label: 'Daily Analysis', mobileLabel: 'Analysis', icon: LineChart },
+  { id: 'lotsize', label: 'Lot Size', icon: Calculator },
+  { id: 'sessions', label: 'Sessions', icon: Clock },
+  { id: 'roi', label: 'ROI', icon: TrendingUp },
+];
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
@@ -199,7 +205,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }}
             className="tb-no-scrollbar flex items-center flex-nowrap overflow-x-auto overflow-y-hidden snap-x snap-mandatory scroll-smooth touch-pan-x rounded-full"
           >
-            {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+            {NAV_ITEMS.map(({ id, label, mobileLabel, icon: Icon }) => {
               const isActive = activeTab === id;
               return (
                 <button
@@ -216,7 +222,9 @@ export const Navbar: React.FC<NavbarProps> = ({
                   }}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  <span className="leading-none truncate max-w-full">{label}</span>
+                  <span className="leading-none truncate max-w-full">
+                    {mobileLabel ?? label}
+                  </span>
                 </button>
               );
             })}

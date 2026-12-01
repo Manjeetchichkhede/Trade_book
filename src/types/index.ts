@@ -2,6 +2,7 @@ export type TabId =
   | 'overview'
   | 'accounts'
   | 'journal'
+  | 'analysis'
   | 'lotsize'
   | 'sessions'
   | 'roi';
@@ -127,6 +128,35 @@ export interface GuardrailConfig {
   checklistDate: string;
 }
 
+export type DailyBias = 'Bullish' | 'Bearish' | 'Range / Neutral';
+
+export type DailyAccuracyStatus =
+  | 'Forecast Played Out'
+  | 'Partial Delivery'
+  | 'Bias Invalidated'
+  | 'Pending EOD Review';
+
+export const DAILY_ACCURACY_STATUSES: readonly DailyAccuracyStatus[] = [
+  'Forecast Played Out',
+  'Partial Delivery',
+  'Bias Invalidated',
+  'Pending EOD Review',
+] as const;
+
+export interface DailyAnalysisEntry {
+  date: string; // YYYY-MM-DD
+  symbol?: string;
+  bias?: DailyBias;
+  forecastChartId?: string;
+  forecastChartUrl?: string;
+  forecastNarrative: string;
+  actualChartId?: string;
+  actualChartUrl?: string;
+  accuracyStatus: DailyAccuracyStatus;
+  actualLessons: string;
+  updatedAt: string;
+}
+
 export interface AppSettings {
   traderName: string;
   theme: ThemeId;
@@ -210,4 +240,5 @@ export interface BackupPayload {
   checklist?: ChecklistItem[];
   newsEvents?: EconomicNewsEvent[];
   guardrailConfig?: GuardrailConfig;
+  dailyAnalyses?: DailyAnalysisEntry[];
 }
